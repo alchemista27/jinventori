@@ -30,13 +30,14 @@
     </div>
   </header>
 </template>
+
 <script setup>
 import { computed } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useRouter, useRoute } from 'vue-router'
 
 defineProps({
-  sidebarCollapsed: { type: Boolean, default: false }
+  sidebarCollapsed: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['toggle-sidebar'])
@@ -47,15 +48,15 @@ const route = useRoute()
 
 const routeTitles = {
   dashboard: 'Dashboard',
-  pos: 'POS Kasir',
-  products: 'Produk',
-  categories: 'Kategori',
-  inventory: 'Inventory',
-  transactions: 'Riwayat Penjualan',
-  deliveries: 'Tracking Delivery',
-  'daily-report': 'Laporan Harian',
-  'financial-report': 'Laporan Keuangan',
-  users: 'Users'
+  deliveries: 'Pengiriman',
+  'driver-tasks': 'Tugas Pengiriman',
+  'driver-delivery-detail': 'Detail Pengiriman',
+  products: 'Master Barang',
+  categories: 'Kategori Barang',
+  inventory: 'Stok & Log Inventori',
+  customers: 'Data Konsumen',
+  drivers: 'Data Supir',
+  users: 'Manajemen Pengguna',
 }
 
 const pageTitle = computed(() => {

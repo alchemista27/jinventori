@@ -4,18 +4,23 @@ namespace App\Models;
 
 use CodeIgniter\Model;
 
-class TransactionModel extends Model
+class CustomerModel extends Model
 {
-    protected $table            = 'transactions';
+    protected $table            = 'customers';
     protected $primaryKey       = 'id';
     protected $useAutoIncrement = true;
     protected $returnType       = 'object';
     protected $protectFields    = true;
     protected $allowedFields    = [
-        'invoice_number', 'user_id', 'total_amount', 'total_cogs',
-        'total_profit', 'status', 'notes', 'created_at'
+        'customer_code',
+        'name',
+        'contact_person',
+        'phone',
+        'address',
+        'city',
+        'notes',
+        'is_active',
     ];
 
-    // Dates
     protected $useTimestamps = false;
 }

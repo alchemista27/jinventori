@@ -11,8 +11,7 @@ class InventoryModel extends Model
     protected $useAutoIncrement = true;
     protected $returnType       = 'object';
     protected $protectFields    = true;
-    protected $allowedFields    = ['product_id', 'stock_quantity', 'low_stock_threshold'];
+    protected $allowedFields    = ['product_id', 'stock_quantity', 'held_quantity', 'low_stock_threshold', 'last_updated'];
 
-    // Dates
     protected $useTimestamps = false;
 }

@@ -4,19 +4,21 @@ namespace App\Models;
 
 use CodeIgniter\Model;
 
-class TransactionItemModel extends Model
+class DeliveryItemModel extends Model
 {
-    protected $table            = 'transaction_items';
+    protected $table            = 'delivery_items';
     protected $primaryKey       = 'id';
     protected $useAutoIncrement = true;
     protected $returnType       = 'object';
     protected $protectFields    = true;
     protected $allowedFields    = [
-        'transaction_id', 'product_id', 'product_name_snapshot',
-        'sku_snapshot', 'quantity', 'unit_price', 'unit_cost',
-        'subtotal', 'subtotal_cost'
+        'delivery_order_id',
+        'product_id',
+        'product_name_snapshot',
+        'sku_snapshot',
+        'unit_snapshot',
+        'quantity',
     ];
 
-    // Dates
     protected $useTimestamps = false;
 }

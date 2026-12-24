@@ -15,12 +15,12 @@
         </span>
       </template>
       <template #actions="{ item }">
-        <div class="flex items-center gap-1 whitespace-nowrap">
-          <button @click="openModal('edit', item)" class="p-1.5 rounded-sm text-secondary hover:text-tertiary hover:bg-neutral" aria-label="Edit kategori">
-            <span class="material-icons-outlined text-[18px]">edit</span>
+        <div class="flex items-center gap-0.5 whitespace-nowrap">
+          <button @click="openModal('edit', item)" class="h-10 w-10 flex items-center justify-center rounded-sm text-secondary hover:text-tertiary hover:bg-neutral" aria-label="Edit kategori">
+            <span class="material-icons-outlined text-[19px]">edit</span>
           </button>
-          <button @click="confirmDelete(item)" class="p-1.5 rounded-sm text-secondary hover:text-red-600 hover:bg-neutral" aria-label="Hapus kategori">
-            <span class="material-icons-outlined text-[18px]">delete</span>
+          <button @click="confirmDelete(item)" class="h-10 w-10 flex items-center justify-center rounded-sm text-secondary hover:text-red-600 hover:bg-red-50" aria-label="Hapus kategori">
+            <span class="material-icons-outlined text-[19px]">delete</span>
           </button>
         </div>
       </template>
@@ -65,6 +65,7 @@
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useProductStore } from '@/stores/product'
 import api from '@/services/api'
+import { extractApiError } from '@/lib/errors'
 import DataTable from '@/components/common/DataTable.vue'
 import Modal from '@/components/common/Modal.vue'
 import Toast from '@/components/common/Toast.vue'
@@ -114,8 +115,7 @@ const saveCategory = async () => {
     isModalOpen.value = false
     productStore.fetchCategories()
   } catch (error) {
-    const msg = error.response?.data?.messages?.error || error.response?.data?.error || 'Gagal menyimpan data.'
-    showToast('error', 'Gagal', typeof msg === 'object' ? Object.values(msg)[0] : msg)
+    showToast('error', 'Gagal', extractApiError(error, 'Gagal menyimpan data.'))
   } finally {
     isSaving.value = false
   }
@@ -134,7 +134,7 @@ const deleteCategory = async () => {
     isDeleteOpen.value = false
     productStore.fetchCategories()
   } catch (error) {
-    showToast('error', 'Gagal', error.response?.data?.messages?.error || error.response?.data?.error || 'Gagal menghapus kategori.')
+    showToast('error', 'Gagal', extractApiError(error, 'Gagal menghapus kategori.'))
   } finally {
     isSaving.value = false
   }

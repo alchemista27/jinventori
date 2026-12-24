@@ -1,23 +1,29 @@
 <template>
-  <div v-if="show" class="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-4 z-50 bg-white border border-border rounded-md shadow-sm p-4 flex items-start gap-3 sm:w-full sm:max-w-sm animate-fade-in-up">
+  <div
+    v-if="show"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-4 z-50 bg-white border border-border rounded-md shadow-md p-4 flex items-start gap-3 sm:w-full sm:max-w-sm"
+  >
     <span class="material-icons-outlined mt-0.5 shrink-0" :class="iconClass">{{ icon }}</span>
     <div class="flex-1 min-w-0">
       <h4 class="font-label font-semibold text-label-md text-primary">{{ title }}</h4>
-      <p class="font-body text-body-sm text-secondary mt-1 break-words">{{ message }}</p>
+      <p class="font-body text-body-sm text-secondary mt-0.5 break-words">{{ message }}</p>
     </div>
-    <button @click="close" class="text-secondary hover:text-primary shrink-0 p-0.5" aria-label="Tutup notifikasi">
+    <button @click="close" class="h-8 w-8 flex items-center justify-center rounded-sm text-secondary hover:bg-neutral hover:text-primary shrink-0" aria-label="Tutup notifikasi">
       <span class="material-icons-outlined text-[18px]">close</span>
     </button>
   </div>
 </template>
+
 <script setup>
 import { computed } from 'vue'
 
 const props = defineProps({
   show: { type: Boolean, default: false },
-  type: { type: String, default: 'info' }, // success, error, info, warning
+  type: { type: String, default: 'info' },
   title: { type: String, required: true },
-  message: { type: String, required: true }
+  message: { type: String, required: true },
 })
 
 const emit = defineEmits(['close'])

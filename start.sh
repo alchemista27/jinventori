@@ -4,7 +4,7 @@
 trap 'echo -e "\nMematikan server..."; kill 0' SIGINT
 
 echo "==============================================="
-echo "       Memulai JauharPOS (Dev Server)          "
+echo "       Memulai JInventori (Dev Server)         "
 echo "==============================================="
 
 echo "[1/2] Menjalankan Backend (CodeIgniter 4) di port 8080..."

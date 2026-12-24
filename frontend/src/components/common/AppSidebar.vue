@@ -1,5 +1,4 @@
 <template>
-  <!-- Mobile Backdrop -->
   <Transition
     enter-active-class="transition-opacity duration-200 ease-out"
     enter-from-class="opacity-0"
@@ -24,8 +23,8 @@
   >
     <div class="h-16 flex items-center justify-between px-4 border-b border-secondary/30 shrink-0" :class="collapsed ? 'lg:justify-center lg:px-2' : 'lg:justify-center'">
       <h1 class="font-display text-h3 font-bold tracking-wide whitespace-nowrap">
-        <span :class="collapsed ? 'lg:hidden' : ''">Jauhar<span class="text-tertiary">POS</span></span>
-        <span v-if="collapsed" class="hidden lg:inline">J<span class="text-tertiary">P</span></span>
+        <span :class="collapsed ? 'lg:hidden' : ''">J<span class="text-tertiary">Inventori</span></span>
+        <span v-if="collapsed" class="hidden lg:inline">J<span class="text-tertiary">I</span></span>
       </h1>
       <button
         type="button"
@@ -38,147 +37,129 @@
     </div>
 
     <nav class="flex-1 overflow-y-auto py-4 space-y-1 font-label">
-      <router-link
-        to="/"
-        exact-active-class="bg-secondary/40 border-r-4 border-tertiary"
-        class="flex items-center px-6 py-3 text-body-sm hover:bg-secondary/20 transition-colors"
-        :class="collapsed ? 'lg:justify-center lg:px-0' : ''"
-        :title="collapsed ? 'Dashboard' : undefined"
-        @click="emit('close')"
-      >
-        <span class="material-icons-outlined text-[20px] shrink-0" :class="collapsed ? 'mr-3 lg:mr-0' : 'mr-3'">dashboard</span>
-        <span class="truncate" :class="collapsed ? 'lg:hidden' : ''">Dashboard</span>
-      </router-link>
-      <router-link
-        to="/pos"
-        active-class="bg-secondary/40 border-r-4 border-tertiary"
-        class="flex items-center px-6 py-3 text-body-sm hover:bg-secondary/20 transition-colors"
-        :class="collapsed ? 'lg:justify-center lg:px-0' : ''"
-        :title="collapsed ? 'POS Kasir' : undefined"
-        @click="emit('close')"
-      >
-        <span class="material-icons-outlined text-[20px] shrink-0" :class="collapsed ? 'mr-3 lg:mr-0' : 'mr-3'">point_of_sale</span>
-        <span class="truncate" :class="collapsed ? 'lg:hidden' : ''">POS Kasir</span>
-      </router-link>
-      <router-link
-        to="/deliveries"
-        active-class="bg-secondary/40 border-r-4 border-tertiary"
-        class="flex items-center px-6 py-3 text-body-sm hover:bg-secondary/20 transition-colors"
-        :class="collapsed ? 'lg:justify-center lg:px-0' : ''"
-        :title="collapsed ? 'Tracking Delivery' : undefined"
-        @click="emit('close')"
-      >
-        <span class="material-icons-outlined text-[20px] shrink-0" :class="collapsed ? 'mr-3 lg:mr-0' : 'mr-3'">local_shipping</span>
-        <span class="truncate" :class="collapsed ? 'lg:hidden' : ''">Tracking Delivery</span>
-      </router-link>
+      <template v-if="authStore.isSupir">
+        <router-link
+          to="/driver"
+          active-class="bg-secondary/40 border-r-4 border-tertiary"
+          class="flex items-center px-6 py-3 text-body-sm hover:bg-secondary/20 transition-colors"
+          :class="collapsed ? 'lg:justify-center lg:px-0' : ''"
+          :title="collapsed ? 'Tugas Pengiriman' : undefined"
+          @click="emit('close')"
+        >
+          <span class="material-icons-outlined text-[20px] shrink-0" :class="collapsed ? 'mr-3 lg:mr-0' : 'mr-3'">local_shipping</span>
+          <span class="truncate" :class="collapsed ? 'lg:hidden' : ''">Tugas Pengiriman</span>
+        </router-link>
+      </template>
 
-      <div v-if="authStore.isAdmin" class="mt-6 mb-2" :class="collapsed ? 'lg:mt-4 lg:pt-3 lg:border-t lg:border-secondary/20' : ''">
-        <div class="px-6 mb-2 text-label-caps text-secondary uppercase tracking-wider" :class="collapsed ? 'lg:hidden' : ''">Management</div>
+      <template v-else>
         <router-link
-          to="/products"
-          active-class="bg-secondary/40 border-r-4 border-tertiary"
+          to="/"
+          exact-active-class="bg-secondary/40 border-r-4 border-tertiary"
           class="flex items-center px-6 py-3 text-body-sm hover:bg-secondary/20 transition-colors"
           :class="collapsed ? 'lg:justify-center lg:px-0' : ''"
-          :title="collapsed ? 'Products' : undefined"
+          :title="collapsed ? 'Dashboard' : undefined"
           @click="emit('close')"
         >
-          <span class="material-icons-outlined text-[20px] shrink-0" :class="collapsed ? 'mr-3 lg:mr-0' : 'mr-3'">inventory_2</span>
-          <span class="truncate" :class="collapsed ? 'lg:hidden' : ''">Products</span>
+          <span class="material-icons-outlined text-[20px] shrink-0" :class="collapsed ? 'mr-3 lg:mr-0' : 'mr-3'">dashboard</span>
+          <span class="truncate" :class="collapsed ? 'lg:hidden' : ''">Dashboard</span>
         </router-link>
         <router-link
-          to="/categories"
+          to="/deliveries"
           active-class="bg-secondary/40 border-r-4 border-tertiary"
           class="flex items-center px-6 py-3 text-body-sm hover:bg-secondary/20 transition-colors"
           :class="collapsed ? 'lg:justify-center lg:px-0' : ''"
-          :title="collapsed ? 'Categories' : undefined"
+          :title="collapsed ? 'Pengiriman' : undefined"
           @click="emit('close')"
         >
-          <span class="material-icons-outlined text-[20px] shrink-0" :class="collapsed ? 'mr-3 lg:mr-0' : 'mr-3'">category</span>
-          <span class="truncate" :class="collapsed ? 'lg:hidden' : ''">Categories</span>
-        </router-link>
-        <router-link
-          to="/inventory"
-          active-class="bg-secondary/40 border-r-4 border-tertiary"
-          class="flex items-center px-6 py-3 text-body-sm hover:bg-secondary/20 transition-colors"
-          :class="collapsed ? 'lg:justify-center lg:px-0' : ''"
-          :title="collapsed ? 'Inventory' : undefined"
-          @click="emit('close')"
-        >
-          <span class="material-icons-outlined text-[20px] shrink-0" :class="collapsed ? 'mr-3 lg:mr-0' : 'mr-3'">warehouse</span>
-          <span class="truncate" :class="collapsed ? 'lg:hidden' : ''">Inventory</span>
-        </router-link>
-        <router-link
-          to="/transactions"
-          active-class="bg-secondary/40 border-r-4 border-tertiary"
-          class="flex items-center px-6 py-3 text-body-sm hover:bg-secondary/20 transition-colors"
-          :class="collapsed ? 'lg:justify-center lg:px-0' : ''"
-          :title="collapsed ? 'Riwayat Penjualan' : undefined"
-          @click="emit('close')"
-        >
-          <span class="material-icons-outlined text-[20px] shrink-0" :class="collapsed ? 'mr-3 lg:mr-0' : 'mr-3'">receipt_long</span>
-          <span class="truncate" :class="collapsed ? 'lg:hidden' : ''">Riwayat Penjualan</span>
+          <span class="material-icons-outlined text-[20px] shrink-0" :class="collapsed ? 'mr-3 lg:mr-0' : 'mr-3'">local_shipping</span>
+          <span class="truncate" :class="collapsed ? 'lg:hidden' : ''">Pengiriman</span>
         </router-link>
 
-        <div class="px-6 mt-6 mb-2 text-label-caps text-secondary uppercase tracking-wider" :class="collapsed ? 'lg:hidden' : ''">Reports</div>
-        <div v-if="collapsed" class="hidden lg:block my-3 mx-3 border-t border-secondary/20"></div>
-        <router-link
-          to="/reports/daily"
-          active-class="bg-secondary/40 border-r-4 border-tertiary"
-          class="flex items-center px-6 py-3 text-body-sm hover:bg-secondary/20 transition-colors"
-          :class="collapsed ? 'lg:justify-center lg:px-0' : ''"
-          :title="collapsed ? 'Laporan Harian' : undefined"
-          @click="emit('close')"
-        >
-          <span class="material-icons-outlined text-[20px] shrink-0" :class="collapsed ? 'mr-3 lg:mr-0' : 'mr-3'">analytics</span>
-          <span class="truncate" :class="collapsed ? 'lg:hidden' : ''">Laporan Harian</span>
-        </router-link>
-        <router-link
-          to="/reports/financial"
-          active-class="bg-secondary/40 border-r-4 border-tertiary"
-          class="flex items-center px-6 py-3 text-body-sm hover:bg-secondary/20 transition-colors"
-          :class="collapsed ? 'lg:justify-center lg:px-0' : ''"
-          :title="collapsed ? 'Laporan Keuangan' : undefined"
-          @click="emit('close')"
-        >
-          <span class="material-icons-outlined text-[20px] shrink-0" :class="collapsed ? 'mr-3 lg:mr-0' : 'mr-3'">account_balance</span>
-          <span class="truncate" :class="collapsed ? 'lg:hidden' : ''">Laporan Keuangan</span>
-        </router-link>
+        <div class="mt-6 mb-2" :class="collapsed ? 'lg:mt-4 lg:pt-3 lg:border-t lg:border-secondary/20' : ''">
+          <div class="px-6 mb-2 text-label-caps text-secondary uppercase tracking-wider" :class="collapsed ? 'lg:hidden' : ''">Master Data</div>
+          <router-link
+            to="/products"
+            active-class="bg-secondary/40 border-r-4 border-tertiary"
+            class="flex items-center px-6 py-3 text-body-sm hover:bg-secondary/20 transition-colors"
+            :class="collapsed ? 'lg:justify-center lg:px-0' : ''"
+            :title="collapsed ? 'Data Barang' : undefined"
+            @click="emit('close')"
+          >
+            <span class="material-icons-outlined text-[20px] shrink-0" :class="collapsed ? 'mr-3 lg:mr-0' : 'mr-3'">inventory_2</span>
+            <span class="truncate" :class="collapsed ? 'lg:hidden' : ''">Data Barang</span>
+          </router-link>
+          <router-link
+            to="/categories"
+            active-class="bg-secondary/40 border-r-4 border-tertiary"
+            class="flex items-center px-6 py-3 text-body-sm hover:bg-secondary/20 transition-colors"
+            :class="collapsed ? 'lg:justify-center lg:px-0' : ''"
+            :title="collapsed ? 'Kategori' : undefined"
+            @click="emit('close')"
+          >
+            <span class="material-icons-outlined text-[20px] shrink-0" :class="collapsed ? 'mr-3 lg:mr-0' : 'mr-3'">category</span>
+            <span class="truncate" :class="collapsed ? 'lg:hidden' : ''">Kategori</span>
+          </router-link>
+          <router-link
+            to="/customers"
+            active-class="bg-secondary/40 border-r-4 border-tertiary"
+            class="flex items-center px-6 py-3 text-body-sm hover:bg-secondary/20 transition-colors"
+            :class="collapsed ? 'lg:justify-center lg:px-0' : ''"
+            :title="collapsed ? 'Data Konsumen' : undefined"
+            @click="emit('close')"
+          >
+            <span class="material-icons-outlined text-[20px] shrink-0" :class="collapsed ? 'mr-3 lg:mr-0' : 'mr-3'">storefront</span>
+            <span class="truncate" :class="collapsed ? 'lg:hidden' : ''">Data Konsumen</span>
+          </router-link>
+          <router-link
+            to="/drivers"
+            active-class="bg-secondary/40 border-r-4 border-tertiary"
+            class="flex items-center px-6 py-3 text-body-sm hover:bg-secondary/20 transition-colors"
+            :class="collapsed ? 'lg:justify-center lg:px-0' : ''"
+            :title="collapsed ? 'Data Supir' : undefined"
+            @click="emit('close')"
+          >
+            <span class="material-icons-outlined text-[20px] shrink-0" :class="collapsed ? 'mr-3 lg:mr-0' : 'mr-3'">badge</span>
+            <span class="truncate" :class="collapsed ? 'lg:hidden' : ''">Data Supir</span>
+          </router-link>
+        </div>
 
-        <div class="px-6 mt-6 mb-2 text-label-caps text-secondary uppercase tracking-wider" :class="collapsed ? 'lg:hidden' : ''">System</div>
-        <div v-if="collapsed" class="hidden lg:block my-3 mx-3 border-t border-secondary/20"></div>
-        <router-link
-          to="/users"
-          active-class="bg-secondary/40 border-r-4 border-tertiary"
-          class="flex items-center px-6 py-3 text-body-sm hover:bg-secondary/20 transition-colors"
-          :class="collapsed ? 'lg:justify-center lg:px-0' : ''"
-          :title="collapsed ? 'Users' : undefined"
-          @click="emit('close')"
-        >
-          <span class="material-icons-outlined text-[20px] shrink-0" :class="collapsed ? 'mr-3 lg:mr-0' : 'mr-3'">people</span>
-          <span class="truncate" :class="collapsed ? 'lg:hidden' : ''">Users</span>
-        </router-link>
-      </div>
+        <div class="mt-6 mb-2" :class="collapsed ? 'lg:mt-4 lg:pt-3 lg:border-t lg:border-secondary/20' : ''">
+          <div class="px-6 mb-2 text-label-caps text-secondary uppercase tracking-wider" :class="collapsed ? 'lg:hidden' : ''">Gudang</div>
+          <router-link
+            to="/inventory"
+            active-class="bg-secondary/40 border-r-4 border-tertiary"
+            class="flex items-center px-6 py-3 text-body-sm hover:bg-secondary/20 transition-colors"
+            :class="collapsed ? 'lg:justify-center lg:px-0' : ''"
+            :title="collapsed ? 'Stok & Log' : undefined"
+            @click="emit('close')"
+          >
+            <span class="material-icons-outlined text-[20px] shrink-0" :class="collapsed ? 'mr-3 lg:mr-0' : 'mr-3'">warehouse</span>
+            <span class="truncate" :class="collapsed ? 'lg:hidden' : ''">Stok &amp; Log</span>
+          </router-link>
+        </div>
 
-      <div v-else class="mt-6 mb-2" :class="collapsed ? 'lg:mt-4 lg:pt-3 lg:border-t lg:border-secondary/20' : ''">
-        <div class="px-6 mt-6 mb-2 text-label-caps text-secondary uppercase tracking-wider" :class="collapsed ? 'lg:hidden' : ''">Reports</div>
-        <router-link
-          to="/reports/daily"
-          active-class="bg-secondary/40 border-r-4 border-tertiary"
-          class="flex items-center px-6 py-3 text-body-sm hover:bg-secondary/20 transition-colors"
-          :class="collapsed ? 'lg:justify-center lg:px-0' : ''"
-          :title="collapsed ? 'Laporan Harian' : undefined"
-          @click="emit('close')"
-        >
-          <span class="material-icons-outlined text-[20px] shrink-0" :class="collapsed ? 'mr-3 lg:mr-0' : 'mr-3'">analytics</span>
-          <span class="truncate" :class="collapsed ? 'lg:hidden' : ''">Laporan Harian</span>
-        </router-link>
-      </div>
+        <div v-if="authStore.isAdmin" class="mt-6 mb-2" :class="collapsed ? 'lg:mt-4 lg:pt-3 lg:border-t lg:border-secondary/20' : ''">
+          <div class="px-6 mb-2 text-label-caps text-secondary uppercase tracking-wider" :class="collapsed ? 'lg:hidden' : ''">Sistem</div>
+          <router-link
+            to="/users"
+            active-class="bg-secondary/40 border-r-4 border-tertiary"
+            class="flex items-center px-6 py-3 text-body-sm hover:bg-secondary/20 transition-colors"
+            :class="collapsed ? 'lg:justify-center lg:px-0' : ''"
+            :title="collapsed ? 'Pengguna' : undefined"
+            @click="emit('close')"
+          >
+            <span class="material-icons-outlined text-[20px] shrink-0" :class="collapsed ? 'mr-3 lg:mr-0' : 'mr-3'">people</span>
+            <span class="truncate" :class="collapsed ? 'lg:hidden' : ''">Pengguna</span>
+          </router-link>
+        </div>
+      </template>
     </nav>
 
     <div class="p-4 border-t border-secondary/30 text-center shrink-0" :class="collapsed ? 'lg:p-3' : ''">
       <div :class="collapsed ? 'lg:hidden' : ''">
-        <div class="text-label-caps text-secondary mb-1">Logged in as</div>
-        <div class="font-body text-body-sm font-bold truncate mb-3">{{ authStore.user?.full_name }}</div>
+        <div class="text-label-caps text-secondary mb-1">Masuk sebagai</div>
+        <div class="font-body text-body-sm font-bold truncate">{{ authStore.user?.full_name }}</div>
+        <div class="text-[11px] uppercase text-tertiary font-label mb-3">{{ authStore.user?.role }}</div>
       </div>
       <button
         type="button"
@@ -199,7 +180,7 @@ import { useRouter } from 'vue-router'
 
 defineProps({
   mobileOpen: { type: Boolean, default: false },
-  collapsed: { type: Boolean, default: false }
+  collapsed: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['close'])

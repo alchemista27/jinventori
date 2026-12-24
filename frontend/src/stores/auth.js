@@ -8,6 +8,9 @@ export const useAuthStore = defineStore('auth', {
   getters: {
     isAuthenticated: (state) => !!state.token,
     isAdmin: (state) => state.user?.role === 'admin',
+    isGudang: (state) => state.user?.role === 'gudang',
+    isSupir: (state) => state.user?.role === 'supir',
+    canManageInventory: (state) => ['admin', 'gudang'].includes(state.user?.role),
   },
   actions: {
     setAuth(user, token) {
@@ -27,9 +30,9 @@ export const useAuthStore = defineStore('auth', {
       try {
         const response = await api.post('/auth/login', { username, password })
         this.setAuth(response.data.user, response.data.token)
-        return true
+        return response.data.user
       } catch (error) {
-        throw error.response?.data?.messages?.error || 'Login failed'
+        throw error.response?.data?.messages?.error || error.response?.data?.error || 'Login gagal'
       }
     },
     async fetchProfile() {
@@ -42,6 +45,6 @@ export const useAuthStore = defineStore('auth', {
       } catch (error) {
         this.logout()
       }
-    }
-  }
+    },
+  },
 })
