@@ -23,4 +23,15 @@ if (!empty($_GET['__vercel_path'])) {
 $_SERVER['SCRIPT_NAME'] = '/index.php';
 $_SERVER['PHP_SELF'] = '/index.php';
 
+$autoloadPath = dirname(__DIR__) . '/vendor/autoload.php';
+if (!is_file($autoloadPath)) {
+    error_log('JInventori API bootstrap failed: Composer autoload file is missing.');
+    http_response_code(503);
+    header('Content-Type: application/json; charset=UTF-8');
+    echo json_encode([
+        'error' => 'API dependency belum terpasang. Jalankan Composer install pada deployment.',
+    ]);
+    exit;
+}
+
 require dirname(__DIR__) . '/backend/public/index.php';

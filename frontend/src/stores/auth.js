@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { extractApiError } from '../lib/errors'
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
@@ -32,7 +33,21 @@ export const useAuthStore = defineStore('auth', {
         this.setAuth(response.data.user, response.data.token)
         return response.data.user
       } catch (error) {
-        throw error.response?.data?.messages?.error || error.response?.data?.error || 'Login gagal'
+        const status = error.response?.status
+
+        if (status === 401) {
+          throw extractApiError(error, 'Username atau password salah.')
+        }
+
+        if (status >= 500) {
+          throw 'Server login sedang bermasalah. Silakan coba lagi atau hubungi administrator.'
+        }
+
+        if (!error.response) {
+          throw 'Tidak dapat terhubung ke server login.'
+        }
+
+        throw extractApiError(error, 'Login gagal.')
       }
     },
     async fetchProfile() {
