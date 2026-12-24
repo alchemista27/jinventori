@@ -1,155 +1,226 @@
-# JauharPOS 🛒
+# JInventori
 
-JauharPOS adalah aplikasi *Point of Sale* (POS) modern berbasis web yang dirancang dengan arsitektur minimalis (*Heritage Theme*) dan fungsionalitas yang cepat. Sistem ini memungkinkan manajemen stok, pengaturan SKU, laporan kasir, laporan keuangan, dan memiliki skalabilitas untuk integrasi *Payment Gateway* di masa mendatang.
+**JInventori** adalah aplikasi manajemen inventori dan tracking pengiriman barang berbasis web (hasil transformasi dari JauharPOS dengan menghapus seluruh modul kasir/POS). Sistem ini dirancang untuk memantau pergerakan stok gudang hingga barang diterima konsumen melalui 3 peran pengguna: **Admin**, **Gudang**, dan **Supir**.
 
 ---
 
-## 🛠 Tech Stack
+## Alur Pengiriman & Stok
+
+Stok tersedia di gudang dihitung dengan rumus:
+
+```text
+available_quantity = stock_quantity - held_quantity
+```
+
+| Status | Pemicu | Dampak Stok | Log Inventori |
+| --- | --- | --- | --- |
+| `assigned` | Admin / Gudang membuat surat jalan | Belum berubah | - |
+| `loaded` | Supir mengonfirmasi barang masuk mobil | `held_quantity` bertambah | `hold` |
+| `in_transit` | Supir mengonfirmasi berangkat | Tetap di-hold (tampil di dashboard Admin & Gudang) | - |
+| `delivered` | Supir mengonfirmasi terkirim + **upload foto bukti** | `held_quantity` & `stock_quantity` berkurang permanen | `delivery_out` |
+| `cancelled` | Admin / Gudang membatalkan pengiriman | Jika sebelumnya `loaded`/`in_transit`, `held_quantity` dilepas | `hold_release` |
+
+Foto bukti pengiriman dikompresi di sisi klien (maks. 1280px, JPEG) dan diunggah ke **Cloudinary**. Jika Cloudinary belum dikonfigurasi, sistem otomatis beralih ke penyimpanan fallback di tabel `delivery_proofs` (PostgreSQL).
+
+---
+
+## Role & Hak Akses
+
+| Fitur | Admin | Gudang | Supir |
+| --- | :---: | :---: | :---: |
+| Dashboard pengiriman aktif & stok menipis | Ya | Ya | - |
+| Master data barang, kategori, konsumen | CRUD | CRUD | - |
+| Master data supir (profil & akun login) | CRUD | Lihat & assign | - |
+| Stok fisik, penyesuaian manual, & log pergerakan | Ya | Ya | - |
+| Buat, edit (`assigned`), & batalkan surat jalan | Ya | Ya | - |
+| Daftar tugas milik sendiri, konfirmasi muat/jalan/terkirim | - | - | Ya |
+| Manajemen pengguna sistem | CRUD | - | - |
+
+---
+
+## Tech Stack
 
 **Frontend:**
-- [Vue.js 3](https://vuejs.org/) (Composition API)
-- [Vite](https://vitejs.dev/)
-- [Tailwind CSS v4](https://tailwindcss.com/)
-- [Pinia](https://pinia.vuejs.org/) (State Management)
-- [Vue Router](https://router.vuejs.org/)
+- Vue 3 (Composition API) & Vite
+- Tailwind CSS v4
+- Pinia & Vue Router
 - Axios
 
 **Backend:**
-- [CodeIgniter 4](https://codeigniter.com/)
-- PHP 8.3+
-- JWT (JSON Web Tokens) via `firebase/php-jwt`
+- CodeIgniter 4 (PHP 8.2+)
+- Autentikasi JWT (HS256)
+- Row-level locking (`FOR UPDATE`) untuk konsistensi stok hold
 
-**Database:**
-- [PostgreSQL 16+](https://www.postgresql.org/)
+**Database & Storage:**
+- PostgreSQL 14+ (lokal atau Neon)
+- Cloudinary untuk penyimpanan foto bukti pengiriman
 
 ---
 
-## 📋 Prerequisites
+## Prasyarat
 
-Sebelum menjalankan aplikasi, pastikan sistem Anda telah terinstal perangkat lunak berikut:
-- **Node.js** (v18+) & **npm**
-- **PHP** (v8.3+) beserta ekstensi `intl` dan `pgsql`
+- **Node.js** 18+ & **npm**
+- **PHP** 8.2+ dengan ekstensi `intl`, `pgsql`, `pdo_pgsql`, `curl`, `gd`
 - **Composer**
-- **PostgreSQL**
+- **PostgreSQL** (lokal atau Neon)
+- Akun **Cloudinary** (opsional, direkomendasikan untuk production/Vercel)
 
 ---
 
-## 🚀 Instalasi & Konfigurasi
+## Instalasi & Konfigurasi
 
-### 1. Setup Database
-Buat user dan database baru di PostgreSQL Anda:
-```bash
-sudo -u postgres psql -c "CREATE USER jauharpos WITH PASSWORD '181818';"
-sudo -u postgres psql -c "CREATE DATABASE jauharpos_db OWNER jauharpos;"
-```
+### 1. Backend (`backend/`)
 
-### 2. Setup Backend (CodeIgniter 4)
-Masuk ke folder `backend` dan jalankan instalasi *dependency*:
 ```bash
 cd backend
 composer install
+cp env .env
 ```
-*(Catatan: File `.env` sudah dikonfigurasi untuk koneksi ke database `jauharpos_db` pada port 5432).*
 
-Jalankan migrasi database dan *seeder* untuk mengisi data awal:
+Isi `backend/.env` dengan konfigurasi Anda:
+
+```ini
+CI_ENVIRONMENT = development
+APP_BASE_URL = http://localhost:8080/
+
+DATABASE_URL = postgresql://user:password@host/database?sslmode=require
+DB_DRIVER = Postgre
+DB_SCHEMA = public
+DB_SSLMODE = require
+
+JWT_SECRET = ganti-dengan-secret-panjang
+JWT_EXPIRATION = 28800
+JWT_ISSUER = jinventori
+CORS_ALLOWED_ORIGINS = http://localhost:5173
+
+CLOUDINARY_CLOUD_NAME = your-cloud-name
+CLOUDINARY_API_KEY = your-api-key
+CLOUDINARY_API_SECRET = your-api-secret
+CLOUDINARY_FOLDER = jinventori/delivery-proofs
+```
+
+> `backend/.env` sudah diabaikan oleh `.gitignore`. Jangan pernah memasukkan kredensial database, JWT secret, atau API secret ke environment frontend (`VITE_*`).
+
+Jalankan migrasi dan seeder:
+
 ```bash
 php spark migrate
 php spark db:seed AdminSeeder
 php spark db:seed SampleDataSeeder
 ```
 
-### 3. Setup Frontend (Vue 3)
-Masuk ke folder `frontend` dan jalankan instalasi *dependency*:
+### 2. Frontend (`frontend/`)
+
 ```bash
 cd ../frontend
 npm install
 ```
 
+Jika backend berjalan di URL berbeda saat development atau deployment terpisah, atur `VITE_API_URL` (default `/api`).
+
 ---
 
-## 💻 Menjalankan Aplikasi
+## Menjalankan Aplikasi
 
-Anda cukup menjalankan satu perintah berikut di terminal dari *root folder* proyek Anda:
+Dari root proyek:
 
 ```bash
 ./start.sh
 ```
 
-Perintah di atas akan secara otomatis menyalakan server backend (di port 8080) dan frontend (di port 5173) secara bersamaan. Untuk mematikan kedua server, cukup tekan `Ctrl+C` pada terminal tersebut.
+Server akan berjalan di:
+- **Backend API:** `http://localhost:8080`
+- **Frontend SPA:** `http://localhost:5173`
 
-Buka browser Anda dan kunjungi: **http://localhost:5173**
+Build production frontend:
 
-## ☁️ Deployment ke Vercel
+```bash
+cd frontend && npm run build
+```
 
-Repository ini juga memiliki mode demo satu-project di Vercel: frontend Vue/Vite disajikan dari `frontend/dist`, sedangkan backend CodeIgniter dijalankan sebagai PHP Function melalui runtime komunitas `vercel-php`. Runtime ini cocok untuk demo; untuk production, backend PHP tetap lebih aman di server/container PHP terpisah.
+---
 
-Mode demo menyediakan login hardcoded `admin` / `admin123` agar presentasi tidak bergantung pada query autentikasi database. Jangan gunakan mekanisme ini untuk production.
+## Kredensial Default (Hasil Seeding)
 
-Set environment variable berikut di Vercel:
+| Role | Username | Password |
+| --- | --- | --- |
+| Admin | `admin` | `admin123` |
+| Gudang | `gudang1` | `gudang123` |
+| Supir 1 | `supir1` | `supir123` |
+| Supir 2 | `supir2` | `supir123` |
+
+Ganti seluruh password default sebelum digunakan di production.
+
+---
+
+## Ringkasan Endpoint API
+
+Semua endpoint selain `/api/auth/login` dan `/api/auth/logout` memerlukan header `Authorization: Bearer <token>`.
+
+- **Auth:** `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`
+- **Dashboard (`admin`, `gudang`):** `GET /api/dashboard/summary`
+- **Barang & Kategori (`admin`, `gudang`):** `GET|POST|PUT|DELETE /api/products`, `GET|POST|PUT|DELETE /api/categories`
+- **Konsumen (`admin`, `gudang`):** `GET|POST|PUT|DELETE /api/customers`
+- **Supir:** `GET /api/drivers`, `GET /api/drivers/{id}` (`admin`, `gudang`); `POST|PUT|DELETE /api/drivers` (`admin`)
+- **Inventori (`admin`, `gudang`):** `GET /api/inventory`, `POST /api/inventory/adjust`, `GET /api/inventory/logs`
+- **Pengiriman:**
+  - `GET /api/deliveries`, `GET /api/deliveries/{id}`, `GET /api/deliveries/{id}/proof` (semua role; `supir` hanya melihat tugas miliknya)
+  - `POST /api/deliveries`, `PUT /api/deliveries/{id}`, `POST /api/deliveries/{id}/cancel` (`admin`, `gudang`)
+  - `POST /api/deliveries/{id}/load`, `POST /api/deliveries/{id}/depart`, `POST /api/deliveries/{id}/deliver` (`supir` yang ditugaskan)
+- **Pengguna (`admin`):** `GET|POST|PUT|DELETE /api/users`
+
+---
+
+## Deployment ke Vercel
+
+Proyek ini memiliki konfigurasi deployment satu-project di [vercel.json](vercel.json) (`frontend/dist` + PHP Function `api/index.php` melalui `vercel-php`).
+
+Tambahkan environment variable berikut di Vercel:
 
 ```text
 VITE_API_URL=/api
-DATABASE_URL=postgresql://neondb_owner:your-password@your-neon-host/neondb?sslmode=require&channel_binding=require
-DB_HOST=ep-rapid-lake-bi8vjchb-pooler.c-5.ap-southeast-1.aws.neon.tech
-DB_NAME=neondb
-DB_USER=neondb_owner
-DB_PASSWORD=your-neon-password
+DATABASE_URL=postgresql://user:password@host/neondb?sslmode=require&channel_binding=require
 DB_DRIVER=Postgre
-DB_PORT=5432
 DB_SCHEMA=public
 DB_SSLMODE=require
 DB_DEBUG=false
 JWT_SECRET=replace-with-a-long-secret
 JWT_EXPIRATION=28800
-JWT_ISSUER=jauharpos
+JWT_ISSUER=jinventori
 CI_WRITABLE_DIRECTORY=/tmp/jauharpos-writable
 CORS_ALLOWED_ORIGINS=https://your-project.vercel.app
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-api-key
+CLOUDINARY_API_SECRET=your-api-secret
+CLOUDINARY_FOLDER=jinventori/delivery-proofs
 ```
 
-`DATABASE_URL` dapat digunakan sebagai pengganti seluruh variable `DB_*`. Jika `DATABASE_URL` diisi, backend menggunakan URL tersebut sebagai sumber utama.
+---
 
-Untuk mode satu-project, set `VITE_API_URL=/api`. Jika backend dideploy terpisah, gunakan URL API absolut seperti contoh di atas. Tambahkan origin frontend bila API berbeda domain:
+## Struktur Direktori
 
 ```text
-APP_BASE_URL=https://your-project.vercel.app/
+jinventori/
+├── api/                         # Entrypoint Vercel PHP function
+├── backend/                     # CodeIgniter 4 REST API
+│   └── app/
+│       ├── Config/Routes.php    # Definisi route & role filter
+│       ├── Controllers/Api/     # Auth, Dashboard, Product, Category, Customer, Driver, Inventory, Delivery, User
+│       ├── Database/
+│       │   ├── Migrations/      # Skema PostgreSQL + migrasi inventori & Cloudinary
+│       │   └── Seeds/           # AdminSeeder & SampleDataSeeder
+│       ├── Filters/             # CORS, JWT Auth, Multi-role Filter
+│       ├── Libraries/           # JwtService & CloudinaryService
+│       └── Models/              # Model database
+├── frontend/                    # Vue 3 SPA
+│   └── src/
+│       ├── components/common/   # AppSidebar, AppHeader, DataTable, Modal, Toast
+│       ├── lib/                 # Helper status/kompresi gambar & error API
+│       ├── router/              # Vue Router & role guards
+│       ├── services/            # Axios client (JSON & FormData)
+│       ├── stores/              # Pinia stores (auth, product, inventory, customers, drivers, delivery)
+│       └── views/               # Login, Dashboard, Deliveries, DriverTasks, DriverDeliveryDetail,
+│                                # Products, Categories, Inventory, Customers, Drivers, Users
+├── start.sh                     # Menjalankan backend & frontend bersamaan
+└── vercel.json
 ```
-
-Untuk custom domain, tambahkan domain tersebut setelah koma pada `cors.allowed_origins`. Jangan memasukkan kredensial database atau JWT secret ke environment frontend karena nilai `VITE_*` terekspos di browser.
-
----
-
-## 🔐 Kredensial Akses (Default)
-
-Setelah melakukan *seeding* (via `AdminSeeder`), Anda dapat masuk ke dalam sistem menggunakan akun admin berikut:
-
-- **Username:** `admin`
-- **Password:** `admin123`
-
----
-
-## 📁 Struktur Direktori
-
-```text
-jauharpos/
-├── backend/              # CodeIgniter 4 API Server
-│   ├── app/
-│   │   ├── Controllers/  # Endpoint API (AuthController, ProductController, dll)
-│   │   ├── Database/     # Migrations & Seeders
-│   │   ├── Filters/      # Middleware (CORS, JWT Auth, Role)
-│   │   └── Models/       # Model Database
-│   └── .env              # Konfigurasi Database & JWT Secret
-├── frontend/             # Vue 3 SPA
-│   ├── src/
-│   │   ├── assets/       # CSS Tailwind (Heritage Theme)
-│   │   ├── components/   # UI Komponen Reusable (Modal, DataTable, Toast)
-│   │   ├── router/       # Vue Router & Navigation Guards
-│   │   ├── services/     # Axios API & Interceptors
-│   │   ├── stores/       # Pinia State Management
-│   │   └── views/        # Halaman Aplikasi (Login, Dashboard, Products, dll)
-│   └── tailwind.config.js
-└── docs/                 # Dokumentasi Proyek (PRD, Schema DB, Design System, Backlog)
-```
-
----
-
-*Project initiated and maintained automatically through AI pair programming.*
